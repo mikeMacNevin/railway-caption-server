@@ -3,8 +3,8 @@
 // Needs BUTTONDOWN_API_KEY (from buttondown.com/requests), on the worker
 // service only.
 //
-// CAREFUL: Buttondown's create-email endpoint SENDS TO EVERY SUBSCRIBER by
-// default - `status` defaults to `about_to_send`. createEmail() therefore
+// CAREFUL: on API versions before 2026-04-01, Buttondown's create-email
+// endpoint SENDS TO EVERY SUBSCRIBER by default. createEmail() therefore
 // always passes a status explicitly; never drop it.
 
 const SITE_URL = 'https://www.caption.news';
@@ -95,6 +95,9 @@ async function createEmail(email, status) {
       Authorization: `Token ${process.env.BUTTONDOWN_API_KEY}`,
       'Content-Type': 'application/json',
       'X-API-Version': API_VERSION,
+      // Buttondown rejects a real send (400, sending_requires_confirmation)
+      // until this header has been used once with the API key.
+      ...(status === 'about_to_send' && { 'X-Buttondown-Live-Dangerously': 'true' }),
     },
     body: JSON.stringify({ ...email, status }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

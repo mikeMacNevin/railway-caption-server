@@ -57,8 +57,6 @@ async function runDailyNewsletter() {
     }
     if (err instanceof ButtondownRejected) {
       // Definitely not created, so the next hourly attempt may try again.
-      // `sending_requires_confirmation` means Buttondown wants the account
-      // owner to approve API sending in its dashboard first.
       await releasePost(mode.platform, today);
     } else {
       // Timeout or network error: the email may already exist. Keep the claim
