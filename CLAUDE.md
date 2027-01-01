@@ -13,6 +13,7 @@ Node and Express API, plus a scraper worker. Both share one MySQL database. The 
   - Finance market update at 3pm ET on weekdays.
   - Bluesky daily post, attempted hourly 7–11am ET. Only the first success posts.
   - Newsletter email via Buttondown, attempted hourly 6:30–10:30am ET. Only the first success sends. It does nothing unless `NEWSLETTER_MODE` is `draft` or `send`.
+  - Region feeds (`:35`, every 2 h): RSS headlines for the World page's map.
   - Retention: articles older than 7 days are pruned nightly at 3am.
   - IndexNow ping after each briefing or overview is written.
 
@@ -20,8 +21,9 @@ Environment variables are set **per service** in Railway. The Anthropic key, the
 
 ## Layout
 
-- `routes/`: `articles.js` (`/api/articles/:page`, `/api/search`, `/api/debug` gated by `DEBUG_KEY`) and `summary.js` (`/api/summary`, `/summary/archive`, `/summary/:date`, `/summary/category/:page`)
+- `routes/`: `articles.js` (`/api/articles/:page`, `/api/search`, `/api/debug` gated by `DEBUG_KEY`) and `summary.js` (`/api/summary`, `/summary/archive`, `/summary/:date`, `/summary/category/:page`), plus `regions.js` (`/api/regions`, the World page's map)
 - `scraper/`: `newsSites.js` is the source list (`page: 'home'` marks a front-page site). `diagnose.js` (`npm run diagnose`) checks broken sources.
+- `scraper/regionFeeds.js`: RSS feeds for the World page's map, read by `scrapeRegionFeeds.js` into their own `region_headlines` table (`npm run regions`). **Check a publisher's terms before adding a feed:** many forbid showing it on another site, and the file notes what each one asks for. A site in `newsSites.js` with a `region` shows on the map too.
 - `summary/`: briefing (`generateSummary.js`), breaking news, category overviews and the market update. Models default to `claude-haiku-4-5`, overridable with `SUMMARY_MODEL` and `CATEGORY_SUMMARY_MODEL`.
 - `social/`: `dailyPost.js` holds the platform-neutral "post today's briefing once" logic, and `bluesky.js` is the client. **New platforms (Threads, Mastodon, X) should add a client file and reuse `dailyPost.js` and the `social_posts` table under their own platform name.**
 - `newsletter/`: `buttondown.js` builds the email HTML and calls the API. `dailyEmail.js` holds the once-a-day logic, tracked in `social_posts` as platform `newsletter` or `newsletter-draft`. `npm run newsletter -- --dry` writes `newsletter-preview.html`. **Buttondown's create-email endpoint sends to every subscriber by default.** Always pass `status` explicitly. Never retry after a timeout, because the email may already have gone out.

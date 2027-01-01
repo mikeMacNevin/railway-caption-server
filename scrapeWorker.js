@@ -24,6 +24,8 @@ const { ensureArticlesSchema } = require('./db/articlesSchema');
 const { runDailyBlueskyPost } = require('./social/dailyPost');
 const { runDailyNewsletter } = require('./newsletter/dailyEmail');
 const { generateCategorySummaries, generateMarketUpdate } = require('./summary/categorySummary');
+const { scrapeRegionFeeds } = require('./scraper/scrapeRegionFeeds');
+const { ensureRegionHeadlinesTable } = require('./db/regionHeadlines');
 const { submitToIndexNow } = require('./seo/indexNow');
 
 // Every 10 minutes the worker scrapes two groups:
@@ -147,6 +149,17 @@ async function runBreakingNewsCheck() {
     }
 }
 
+// Headlines for the World page's region map. Every two hours is plenty: most
+// of these outlets publish a few stories a day.
+async function runRegionFeedCycle() {
+    try {
+        await ensureRegionHeadlinesTable();
+        await scrapeRegionFeeds();
+    } catch (err) {
+        console.error('Region feed cycle failed:', err.message);
+    }
+}
+
 console.log('Scraper worker starting...');
 
 // Widen columns that real-world headlines/links outgrow before the first
@@ -158,6 +171,7 @@ ensureArticlesSchema()
         runScrapeCycle();
         runRetentionCycle();
         runSummaryCycle();
+        runRegionFeedCycle();
     });
 
 cron.schedule(`*/${SCRAPE_INTERVAL_MINUTES} * * * *`, runScrapeCycle);
@@ -166,6 +180,8 @@ cron.schedule(`*/${SCRAPE_INTERVAL_MINUTES} * * * *`, runScrapeCycle);
 // process stays up continuously, so the startup run above is what
 // actually catches a fresh deploy or a missed night, not this schedule.
 cron.schedule('0 3 * * *', runRetentionCycle);
+
+cron.schedule('35 */2 * * *', runRegionFeedCycle);
 
 // Every 3 hours. The :20 offset dates from the hourly scrape; with scrapes
 // every 10 minutes the headlines are at most one cycle old whenever it runs.
