@@ -21,7 +21,7 @@ Environment variables are set **per service** in Railway. The Anthropic key, the
 
 ## Layout
 
-- `routes/`: `articles.js` (`/api/articles/:page`, `/api/search`, `/api/debug` gated by `DEBUG_KEY`) and `summary.js` (`/api/summary`, `/summary/archive`, `/summary/:date`, `/summary/category/:page`), plus `regions.js` (`/api/regions`, the World page's map)
+- `routes/`: `articles.js` (`/api/articles/:page`, `/api/articles/:page/week` for the Tech page's topics, `/api/search`, `/api/debug` gated by `DEBUG_KEY`) and `summary.js` (`/api/summary`, `/summary/archive`, `/summary/:date`, `/summary/category/:page`), plus `regions.js` (`/api/regions`, the World page's map)
 - `scraper/`: `newsSites.js` is the source list (`page: 'home'` marks a front-page site). `diagnose.js` (`npm run diagnose`) checks broken sources.
 - `scraper/regionFeeds.js`: RSS feeds for the World page's map, read by `scrapeRegionFeeds.js` into their own `region_headlines` table (`npm run regions`). **Check a publisher's terms before adding a feed:** many forbid showing it on another site, and the file notes what each one asks for. A site in `newsSites.js` with a `region` shows on the map too.
 - `summary/`: briefing (`generateSummary.js`), breaking news, category overviews and the market update. Models default to `claude-haiku-4-5`, overridable with `SUMMARY_MODEL` and `CATEGORY_SUMMARY_MODEL`.

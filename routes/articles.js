@@ -201,4 +201,45 @@ router.get('/articles/:page', async (req, res) => {
   }
 });
 
+// GET /api/articles/:page/week - everything still on hand for one page, newest
+// first. The Tech page uses it to fill out a topic with slightly older
+// headlines. Like search, it isn't bound by the 48-hour window or the
+// per-source cap above. MySQL holds 7 days (db/pruneOldArticles.js), but that
+// goes by last_seen_at, so the age limit here is on created_at.
+const WEEK_LIMIT = 400;
+const WEEK_CACHE_TTL_MS = 30 * 60 * 1000;
+const weekCache = {}; // { [page]: { data: [], fetchedAt: timestamp } }
+
+const weekQuery = `
+SELECT title, url, source, created_at, page, site_icon_url, website
+FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (PARTITION BY url ORDER BY created_at ASC) AS dedup_rn
+    FROM articles
+    WHERE page = ?
+) deduped
+WHERE dedup_rn = 1
+  AND created_at > NOW() - INTERVAL 7 DAY
+ORDER BY created_at DESC
+LIMIT ${WEEK_LIMIT}
+`;
+
+router.get('/articles/:page/week', async (req, res) => {
+  const { page } = req.params;
+  if (!ALL_PAGES.includes(page)) return res.status(404).json({ message: 'No articles found' });
+
+  const cached = weekCache[page];
+  if (cached && Date.now() - cached.fetchedAt < WEEK_CACHE_TTL_MS) return res.json({ articles: cached.data });
+
+  try {
+    const [rows] = await pool.execute(weekQuery, [page]);
+    weekCache[page] = { data: rows, fetchedAt: Date.now() };
+    res.json({ articles: rows });
+  } catch (error) {
+    console.error('Error fetching the week\'s articles:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+});
+
 module.exports = { router, warmCache };
