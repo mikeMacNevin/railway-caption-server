@@ -18,7 +18,9 @@ app.use(cors())
 //MIKE imports//
 const { router: articlesRouter, warmCache } = require('./routes/articles');
 const { ensureArticlesSchema } = require('./db/articlesSchema');
+const { ensureRegionHeadlinesTable } = require('./db/regionHeadlines');
 const summaryRouter = require('./routes/summary');
+const regionsRouter = require('./routes/regions');
 
 //EXPRESS - need to update port once I move it to railway
 const port = 5000;
@@ -31,6 +33,7 @@ app.use('/api', articlesRouter);
 // Covered by articlesRouter's rate limiter too: that router-level limiter
 // runs for every /api request before it falls through to here.
 app.use('/api', summaryRouter);
+app.use('/api', regionsRouter);
 
 // The actual scraping now runs in its own process (scrapeWorker.js) so a
 // ~180-site scrape cycle never competes with serving visitor requests here.
@@ -43,6 +46,7 @@ app.use('/api', summaryRouter);
 // The schema check runs first because the feed query reads last_seen_at,
 // which the worker's own (simultaneous) boot may not have added yet. Both
 // processes run it; whichever gets there second finds nothing to do.
+ensureRegionHeadlinesTable().catch((err) => console.error('Region headlines table check failed:', err.message));
 ensureArticlesSchema()
     .catch((err) => console.error('Articles schema check failed:', err.message))
     .then(warmCache);

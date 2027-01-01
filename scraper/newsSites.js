@@ -995,7 +995,8 @@ module.exports = [
         url: 'https://www.latimes.com',
         titleSelector: 'h1.promo-title', 
         urlSelector: 'h1.promo-title > a', 
-        page: 'home'
+        page: 'home',
+        region: 'north-america'
     },
     {
         name: 'CNN',
@@ -1044,7 +1045,8 @@ module.exports = [
         url: 'https://www.npr.org',
         titleSelector: 'h3.title',
         urlSelector: '.story-text > a',
-        page: 'home'
+        page: 'home',
+        region: 'north-america'
     },
     // Added 2026-09-19 to replace AP News and the New York Times, which both
     // return 403 to automated requests. All three allow it in robots.txt.
@@ -1067,7 +1069,8 @@ module.exports = [
         url: 'https://www.pbs.org/newshour/',
         titleSelector: 'h1.home-hero__title a, a.card-sm__title',
         urlSelector: 'h1.home-hero__title a, a.card-sm__title',
-        page: 'home'
+        page: 'home',
+        region: 'north-america'
     },
     //END Front PAge
     
@@ -1077,63 +1080,72 @@ module.exports = [
         url: 'https://www.asahi.com/ajw/',
         titleSelector: '.EnTopNewsR p',
         urlSelector: '.EnTopNewsR a', 
-        page: 'world' 
+        page: 'world',
+        region: 'asia'
     },  
     {
         name: 'Xinhua',
         url: 'https://english.news.cn/',
         titleSelector: '.headnews-left a',
         urlSelector: '.headnews-left a', 
-        page: 'world' 
+        page: 'world',
+        region: 'asia'
     },  
     {
         name: 'Aljazeera',
         url: 'https://www.aljazeera.com/',
         titleSelector: 'h3',
         urlSelector: 'h3 > a', 
-        page: 'world' 
+        page: 'world',
+        region: 'middle-east'
     },   
     {
         name: 'Jerusalem Post',
         url: 'https://www.jpost.com/',
         titleSelector: '.main-article-left-side-container h3.article-title-h3',
         urlSelector: '.main-article-left-side-container > a.main-article-link', 
-        page: 'world' 
+        page: 'world',
+        region: 'middle-east'
     },   
     {
         name: 'Japan Times',
         url: 'https://www.japantimes.co.jp/',
         titleSelector: '.article-title > a',
         urlSelector: '.article-title > a', 
-        page: 'world' 
+        page: 'world',
+        region: 'asia'
     },   
     {
         name: 'Moscow Times',
         url: 'https://www.themoscowtimes.com/',
         titleSelector: 'h3.article-excerpt-primary__title > span',
         urlSelector: '.article-excerpt-primary > .article-excerpt-primary__link ', 
-        page: 'world' 
+        page: 'world',
+        region: 'europe'
     },   
     {
         name: 'South China Morning Post',
         url: 'https://www.scmp.com/',
         titleSelector: 'a h2',
         urlSelector: 'a[href*="/article/"]',
-        page: 'world' 
+        page: 'world',
+        region: 'asia'
     },   
     {
         name: 'Hindustan Times',
         url: 'https://www.hindustantimes.com/india-news',
         titleSelector: '.bigCart > h2',
         urlSelector: '.bigCart > h2 > a',
-        page: 'world'
+        page: 'world',
+        region: 'asia'
     },
     {
         name: 'Rio Times',
         url: 'https://www.riotimesonline.com/',
         titleSelector: 'a.mob-row .mob-row-title',
         urlSelector: 'a.mob-row',
-        page: 'world' 
+        page: 'world',
+        region: 'latin-america'
     },    
     {
         name: 'Republicca',
@@ -1147,7 +1159,8 @@ module.exports = [
         url: 'https://english.elpais.com/spain/',
         titleSelector: 'h2.c_t',
         urlSelector: 'h2.c_t > a', 
-        page: 'world' 
+        page: 'world',
+        region: 'europe'
     }, // END WORLD
 
 //FINANCE - START
